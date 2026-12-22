@@ -1,7 +1,11 @@
 
 const express = require("express");
-
 const router = express.Router();
+
+const {
+    protect,
+    authorizeRoles
+} = require("../middleware/authMiddleware");
 
 const {
     addSale,
@@ -9,6 +13,10 @@ const {
     getSaleById,
     deleteSale
 } = require("../controllers/salesController");
+
+// All sales routes require Admin or Employee login
+router.use(protect);
+router.use(authorizeRoles("Admin", "Employee"));
 
 // Add new sale
 router.post("/", addSale);

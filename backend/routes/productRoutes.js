@@ -3,6 +3,11 @@ const express = require("express");
 const router = express.Router();
 
 const {
+    protect,
+    authorizeRoles
+} = require("../middleware/authMiddleware");
+
+const {
     addProduct,
     getAllProducts,
     getProductById,
@@ -10,19 +15,19 @@ const {
     deleteProduct
 } = require("../controllers/productController");
 
-// Add a new product
-router.post("/", addProduct);
+// Add product - Admin only
+router.post("/", protect, authorizeRoles("Admin"), addProduct);
 
-// Get all products
-router.get("/", getAllProducts);
+// Get all products - Admin and Employee
+router.get("/", protect, authorizeRoles("Admin", "Employee"), getAllProducts);
 
-// Get a product by ID
-router.get("/:id", getProductById);
+// Get product by ID - Admin and Employee
+router.get("/:id", protect, authorizeRoles("Admin", "Employee"), getProductById);
 
-// Update a product
-router.put("/:id", updateProduct);
+// Update product - Admin only
+router.put("/:id", protect, authorizeRoles("Admin"), updateProduct);
 
-// Delete a product
-router.delete("/:id", deleteProduct);
+// Delete product - Admin only
+router.delete("/:id", protect, authorizeRoles("Admin"), deleteProduct);
 
 module.exports = router;

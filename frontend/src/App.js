@@ -1,23 +1,40 @@
 
-import React, { useState } from "react";
-import axios from "axios";
+import React, { useState, useEffect, useCallback } from "react";
+import api from "./api";
 import "./App.css";
 
+import Login from "./Login";
 import Products from "./Products";
 import Customers from "./Customers";
 import SalesBilling from "./SalesBilling";
 import Inventory from "./Inventory";
 import Reports from "./Reports";
+import Suppliers from "./Suppliers";
+import Employees from "./Employees";
+import ExpiryManagement from "./Expiry";
 
-const API_URL = "http://localhost:5000/api";
+
 
 function App() {
+    // Navigation
     const [activePage, setActivePage] = useState("Dashboard");
 
+    // Authentication
     const [token, setToken] = useState(
         localStorage.getItem("smartRetailToken") || ""
     );
 
+    const [user, setUser] = useState(() => {
+        try {
+            return JSON.parse(
+                localStorage.getItem("smartRetailUser")
+            ) || null;
+        } catch {
+            return null;
+        }
+    });
+
+    // Dashboard and AI states
     const [insights, setInsights] = useState(null);
     const [dashboardData, setDashboardData] = useState(null);
 
@@ -29,63 +46,75 @@ function App() {
 
     const [error, setError] = useState("");
 
-    // Save authentication token
-    const saveToken = () => {
-        if (!token.trim()) {
-            setError("Please enter your login token.");
-            return;
-        }
+    // Login
+    const handleLogin = (newToken, userData) => {
+        localStorage.setItem("smartRetailToken", newToken);
+        localStorage.setItem(
+            "smartRetailUser",
+            JSON.stringify(userData)
+        );
 
-        localStorage.setItem("smartRetailToken", token.trim());
-        setToken(token.trim());
-        setError("Token saved successfully.");
+        setToken(newToken);
+        setUser(userData);
+        setError("");
+        setActivePage("Dashboard");
     };
 
-    // Authentication headers
-    const getHeaders = () => ({
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json"
-    });
+    // Logout
+    const handleLogout = () => {
+        localStorage.removeItem("smartRetailToken");
+        localStorage.removeItem("smartRetailUser");
 
+        setToken("");
+        setUser(null);
+
+        setInsights(null);
+        setDashboardData(null);
+
+        setMessages([]);
+        setQuestion("");
+
+        setActivePage("Dashboard");
+        setError("");
+    };
+
+   
     // Load AI insights and Dashboard data
-    const fetchInsights = async () => {
-        if (!token.trim()) {
-            setError("Please enter and save your login token first.");
-            return;
-        }
+    const fetchInsights = useCallback(async () => {
+    if (!token.trim()) return;
 
-        setLoadingInsights(true);
+    setLoadingInsights(true);
+    setError("");
+
+    try {
+        const [aiResponse, dashboardResponse] = await Promise.all([
+            api.get("/ai/insights"),
+            api.get("/dashboard")
+        ]);
+
+        setInsights(aiResponse.data.insights);
+        setDashboardData(dashboardResponse.data.dashboard);
+
         setError("");
 
-        try {
-            const [aiResponse, dashboardResponse] = await Promise.all([
-                axios.get(
-                    `${API_URL}/ai/insights`,
-                    { headers: getHeaders() }
-                ),
+    } catch (err) {
+        console.error("Dashboard loading error:", err);
 
-                axios.get(
-                    `${API_URL}/dashboard`,
-                    { headers: getHeaders() }
-                )
-            ]);
+        setError(
+            err.response?.data?.message ||
+            "Unable to load dashboard data. Please check your authentication."
+        );
 
-            setInsights(aiResponse.data.insights);
-            setDashboardData(dashboardResponse.data.dashboard);
-
-            setError("");
-
-        } catch (err) {
-            console.error("Dashboard loading error:", err);
-
-            setError(
-                err.response?.data?.message ||
-                "Unable to load dashboard data. Please check your authentication."
-            );
-        } finally {
-            setLoadingInsights(false);
+    } finally {
+        setLoadingInsights(false);
+    }
+}, [token]);
+    // Automatically load dashboard data after login
+    useEffect(() => {
+        if (token) {
+            fetchInsights();
         }
-    };
+    }, [token, fetchInsights]);
 
     // Send question to Gemini AI
     const sendQuestion = async (selectedQuestion) => {
@@ -94,13 +123,16 @@ function App() {
         if (!currentQuestion) return;
 
         if (!token.trim()) {
-            setError("Please save your login token first.");
+            setError("Please login first.");
             return;
         }
 
         setMessages(previous => [
             ...previous,
-            { type: "user", text: currentQuestion }
+            {
+                type: "user",
+                text: currentQuestion
+            }
         ]);
 
         setQuestion("");
@@ -108,11 +140,10 @@ function App() {
         setError("");
 
         try {
-            const response = await axios.post(
-                `${API_URL}/ai/chat`,
-                { question: currentQuestion },
-                { headers: getHeaders() }
-            );
+           const response = await api.post(
+    "/ai/chat",
+    { question: currentQuestion }
+);
 
             setMessages(previous => [
                 ...previous,
@@ -127,6 +158,7 @@ function App() {
                 err.response?.data?.message ||
                 "Unable to get an AI response."
             );
+
         } finally {
             setLoadingChat(false);
         }
@@ -148,7 +180,10 @@ function App() {
         { name: "Customers", icon: "♙" },
         { name: "Sales & Billing", icon: "▣" },
         { name: "Inventory", icon: "▥" },
-        { name: "Reports", icon: "◷" }
+        { name: "Suppliers", icon: "♧" },
+        { name: "Employees", icon: "♙" },
+        { name: "Expiry Management", icon: "◷" },
+        { name: "Reports", icon: "◴" }
     ];
 
     // AI suggested questions
@@ -159,7 +194,7 @@ function App() {
         "How can I improve my shop's sales?"
     ];
 
-    // Dashboard render function
+    // Dashboard
     const renderDashboard = () => (
         <>
             <section className="welcome-section">
@@ -171,8 +206,8 @@ function App() {
                     <h2>Welcome to SmartRetail!</h2>
 
                     <p>
-                        Manage your skincare retail business,
-                        monitor performance and make informed decisions.
+                        Manage your retail business, monitor performance
+                        and make informed decisions.
                     </p>
                 </div>
 
@@ -426,10 +461,9 @@ function App() {
         </>
     );
 
-    // AI Assistant render function
+    // AI Assistant
     const renderAIAssistant = () => (
         <section className="chat-section">
-
             <div className="chat-header">
                 <div className="chat-avatar">✦</div>
 
@@ -515,7 +549,6 @@ function App() {
                 AI recommendations are suggestions only.
                 Inventory changes require manual approval.
             </p>
-
         </section>
     );
 
@@ -543,11 +576,26 @@ function App() {
             case "Reports":
                 return <Reports />;
 
+            case "Suppliers":
+                return <Suppliers />;
+
+            case "Employees":
+                return <Employees />;
+
+            case "Expiry Management":
+                return <ExpiryManagement />;
+
             default:
                 return renderDashboard();
         }
     };
 
+    // Show Login page when user is not authenticated
+    if (!token) {
+        return <Login onLogin={handleLogin} />;
+    }
+
+    // Main Application
     return (
         <div className="app-container">
 
@@ -565,7 +613,9 @@ function App() {
                     {menuItems.map(item => (
                         <button
                             key={item.name}
-                            className={`nav-item ${activePage === item.name ? "active" : ""}`}
+                            className={`nav-item ${
+                                activePage === item.name ? "active" : ""
+                            }`}
                             onClick={() => {
                                 setActivePage(item.name);
                                 setError("");
@@ -594,43 +644,31 @@ function App() {
 
                     <div className="topbar-right">
                         <span className="ai-status">✦ Gemini AI</span>
-                    </div>
-                </header>
 
-                <section className="token-section">
-                    <div>
-                        <h3>Backend Authentication</h3>
-                        <p>
-                            Enter your login token to access your shop data.
-                        </p>
-                    </div>
-
-                    <div className="token-input-area">
-                        <input
-                            type="password"
-                            placeholder="Paste your Bearer token"
-                            value={token}
-                            onChange={event => setToken(event.target.value)}
-                        />
-
-                        <button onClick={saveToken}>
-                            Save Token
-                        </button>
+                        <div className="logged-in-user">
+                            <span>{user?.name || "User"}</span>
+                            <small>{user?.role || "Employee"}</small>
+                        </div>
 
                         <button
-                            className="refresh-button"
-                            onClick={fetchInsights}
-                            disabled={loadingInsights}
+                            className="logout-button"
+                            onClick={handleLogout}
                         >
-                            {loadingInsights ? "Loading..." : "Load Insights"}
+                            Logout
                         </button>
                     </div>
-                </section>
+                </header>
 
                 {error && (
                     <div className="error-message">
                         {error}
                     </div>
+                )}
+
+                {loadingInsights && activePage === "Dashboard" && (
+                    <p className="loading-message">
+                        Loading dashboard data...
+                    </p>
                 )}
 
                 {renderPage()}

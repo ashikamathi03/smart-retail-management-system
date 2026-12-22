@@ -1,8 +1,6 @@
 
 import React, { useEffect, useMemo, useState } from "react";
-import axios from "axios";
-
-const API_URL = "http://localhost:5000/api/products";
+import api from "./api";
 
 const emptyForm = {
     productName: "",
@@ -26,13 +24,30 @@ function Products() {
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
 
+    // Get logged-in user's role
+    let currentUser = {};
+
+    try {
+        currentUser = JSON.parse(
+            localStorage.getItem("smartRetailUser") || "{}"
+        );
+    } catch {
+        currentUser = {};
+    }
+
+    const isAdmin = currentUser.role === "Admin";
+
+    // Fetch all products
     const fetchProducts = async () => {
         try {
             setLoading(true);
             setError("");
 
-            const response = await axios.get(API_URL);
-            setProducts(Array.isArray(response.data) ? response.data : []);
+            const response = await api.get("/products");
+
+            setProducts(
+                Array.isArray(response.data) ? response.data : []
+            );
         } catch (err) {
             setError(
                 err.response?.data?.message ||
@@ -47,11 +62,20 @@ function Products() {
         fetchProducts();
     }, []);
 
+    // Get product categories
     const categories = useMemo(
-        () => ["All", ...new Set(products.map(product => product.category).filter(Boolean))],
+        () => [
+            "All",
+            ...new Set(
+                products
+                    .map(product => product.category)
+                    .filter(Boolean)
+            )
+        ],
         [products]
     );
 
+    // Search and filter products
     const filteredProducts = products.filter(product => {
         const searchText = search.toLowerCase();
 
@@ -67,6 +91,7 @@ function Products() {
         return matchesSearch && matchesCategory;
     });
 
+    // Format currency
     const formatCurrency = amount =>
         new Intl.NumberFormat("en-IN", {
             style: "currency",
@@ -74,6 +99,7 @@ function Products() {
             maximumFractionDigits: 2
         }).format(amount || 0);
 
+    // Handle form input changes
     const handleChange = event => {
         const { name, value } = event.target;
 
@@ -83,7 +109,10 @@ function Products() {
         }));
     };
 
+    // Open add product form
     const openAddForm = () => {
+        if (!isAdmin) return;
+
         setForm(emptyForm);
         setEditingId(null);
         setShowForm(true);
@@ -91,7 +120,10 @@ function Products() {
         setSuccess("");
     };
 
+    // Open edit product form
     const openEditForm = product => {
+        if (!isAdmin) return;
+
         setForm({
             productName: product.productName || "",
             productCode: product.productCode || "",
@@ -110,8 +142,11 @@ function Products() {
         setSuccess("");
     };
 
+    // Add or update product
     const handleSubmit = async event => {
         event.preventDefault();
+
+        if (!isAdmin) return;
 
         if (
             !form.productName.trim() ||
@@ -145,10 +180,15 @@ function Products() {
             setSuccess("");
 
             if (editingId) {
-                await axios.put(`${API_URL}/${editingId}`, productData);
+                await api.put(
+                    `/products/${editingId}`,
+                    productData
+                );
+
                 setSuccess("Product updated successfully!");
             } else {
-                await axios.post(API_URL, productData);
+                await api.post("/products", productData);
+
                 setSuccess("Product added successfully!");
             }
 
@@ -168,7 +208,10 @@ function Products() {
         }
     };
 
+    // Delete product
     const handleDelete = async product => {
+        if (!isAdmin) return;
+
         const confirmed = window.confirm(
             `Are you sure you want to delete ${product.productName}?`
         );
@@ -179,9 +222,10 @@ function Products() {
             setError("");
             setSuccess("");
 
-            await axios.delete(`${API_URL}/${product._id}`);
+            await api.delete(`/products/${product._id}`);
 
             setSuccess("Product deleted successfully!");
+
             await fetchProducts();
         } catch (err) {
             setError(
@@ -191,6 +235,7 @@ function Products() {
         }
     };
 
+    // Cancel product form
     const cancelForm = () => {
         setShowForm(false);
         setEditingId(null);
@@ -200,19 +245,28 @@ function Products() {
 
     return (
         <section className="products-page">
+
+            {/* Page Heading */}
             <div className="products-heading">
                 <div>
                     <span className="eyebrow">PRODUCT CATALOGUE</span>
                     <h2>Product Management</h2>
-                    <p>Add, update and manage your skincare products.</p>
+                    <p>Add, update and manage your products.</p>
                 </div>
 
-                <button className="product-primary-btn" onClick={openAddForm}>
-                    + Add Product
-                </button>
+                {isAdmin && (
+                    <button
+                        className="product-primary-btn"
+                        onClick={openAddForm}
+                    >
+                        + Add Product
+                    </button>
+                )}
             </div>
 
+            {/* Product Summary */}
             <div className="product-summary-grid">
+
                 <div className="product-summary-card">
                     <span>Total Products</span>
                     <strong>{products.length}</strong>
@@ -227,7 +281,8 @@ function Products() {
                     <span>Total Units in Stock</span>
                     <strong>
                         {products.reduce(
-                            (total, product) => total + Number(product.quantity || 0),
+                            (total, product) =>
+                                total + Number(product.quantity || 0),
                             0
                         )}
                     </strong>
@@ -236,19 +291,41 @@ function Products() {
                 <div className="product-summary-card">
                     <span>Low Stock Items</span>
                     <strong>
-                        {products.filter(product => Number(product.quantity) <= 10).length}
+                        {
+                            products.filter(
+                                product => Number(product.quantity) <= 10
+                            ).length
+                        }
                     </strong>
                 </div>
+
             </div>
 
-            {error && <div className="product-alert error">{error}</div>}
-            {success && <div className="product-alert success">{success}</div>}
+            {/* Alerts */}
+            {error && (
+                <div className="product-alert error">
+                    {error}
+                </div>
+            )}
 
-            {showForm && (
+            {success && (
+                <div className="product-alert success">
+                    {success}
+                </div>
+            )}
+
+            {/* Add / Edit Product Form */}
+            {isAdmin && showForm && (
                 <div className="product-form-card">
+
                     <div className="product-form-heading">
                         <div>
-                            <h3>{editingId ? "Update Product" : "Add New Product"}</h3>
+                            <h3>
+                                {editingId
+                                    ? "Update Product"
+                                    : "Add New Product"}
+                            </h3>
+
                             <p>Enter the product information below.</p>
                         </div>
 
@@ -262,9 +339,12 @@ function Products() {
                     </div>
 
                     <form onSubmit={handleSubmit}>
+
                         <div className="product-form-grid">
+
                             <label>
                                 Product Name *
+
                                 <input
                                     name="productName"
                                     value={form.productName}
@@ -276,6 +356,7 @@ function Products() {
 
                             <label>
                                 Product Code *
+
                                 <input
                                     name="productCode"
                                     value={form.productCode}
@@ -287,6 +368,7 @@ function Products() {
 
                             <label>
                                 Category *
+
                                 <input
                                     name="category"
                                     value={form.category}
@@ -298,6 +380,7 @@ function Products() {
 
                             <label>
                                 Price (₹) *
+
                                 <input
                                     type="number"
                                     name="price"
@@ -312,6 +395,7 @@ function Products() {
 
                             <label>
                                 Quantity *
+
                                 <input
                                     type="number"
                                     name="quantity"
@@ -326,6 +410,7 @@ function Products() {
 
                             <label>
                                 Supplier
+
                                 <input
                                     name="supplier"
                                     value={form.supplier}
@@ -336,6 +421,7 @@ function Products() {
 
                             <label>
                                 Expiry Date
+
                                 <input
                                     type="date"
                                     name="expiryDate"
@@ -343,9 +429,12 @@ function Products() {
                                     onChange={handleChange}
                                 />
                             </label>
+
                         </div>
 
+                        {/* Form Actions */}
                         <div className="product-form-actions">
+
                             <button
                                 type="button"
                                 className="product-secondary-btn"
@@ -365,16 +454,22 @@ function Products() {
                                         ? "Update Product"
                                         : "Save Product"}
                             </button>
+
                         </div>
+
                     </form>
                 </div>
             )}
 
+            {/* Product List */}
             <div className="product-list-card">
+
                 <div className="product-list-heading">
                     <div>
                         <h3>All Products</h3>
-                        <p>{filteredProducts.length} products found</p>
+                        <p>
+                            {filteredProducts.length} products found
+                        </p>
                     </div>
 
                     <button
@@ -386,7 +481,9 @@ function Products() {
                     </button>
                 </div>
 
+                {/* Search and Category Filter */}
                 <div className="product-filters">
+
                     <input
                         type="text"
                         placeholder="Search by name, code or supplier..."
@@ -396,27 +493,44 @@ function Products() {
 
                     <select
                         value={categoryFilter}
-                        onChange={event => setCategoryFilter(event.target.value)}
+                        onChange={event =>
+                            setCategoryFilter(event.target.value)
+                        }
                     >
                         {categories.map(category => (
-                            <option key={category} value={category}>
-                                {category === "All" ? "All Categories" : category}
+                            <option
+                                key={category}
+                                value={category}
+                            >
+                                {category === "All"
+                                    ? "All Categories"
+                                    : category}
                             </option>
                         ))}
                     </select>
+
                 </div>
 
+                {/* Loading and Empty States */}
                 {loading ? (
-                    <div className="product-empty-state">Loading products...</div>
+                    <div className="product-empty-state">
+                        Loading products...
+                    </div>
                 ) : filteredProducts.length === 0 ? (
                     <div className="product-empty-state">
                         <span>▤</span>
                         <h3>No products found</h3>
-                        <p>Try changing your search or add a new product.</p>
+                        <p>
+                            Try changing your search or add a new product.
+                        </p>
                     </div>
                 ) : (
+
+                    /* Products Table */
                     <div className="product-table-wrapper">
+
                         <table className="product-table">
+
                             <thead>
                                 <tr>
                                     <th>Product</th>
@@ -426,23 +540,33 @@ function Products() {
                                     <th>Quantity</th>
                                     <th>Supplier</th>
                                     <th>Expiry Date</th>
-                                    <th>Actions</th>
+                                    {isAdmin && <th>Actions</th>}
                                 </tr>
                             </thead>
 
                             <tbody>
+
                                 {filteredProducts.map(product => (
                                     <tr key={product._id}>
+
                                         <td className="product-name-cell">
                                             {product.productName}
                                         </td>
-                                        <td>{product.productCode}</td>
+
+                                        <td>
+                                            {product.productCode}
+                                        </td>
+
                                         <td>
                                             <span className="product-category-tag">
                                                 {product.category}
                                             </span>
                                         </td>
-                                        <td>{formatCurrency(product.price)}</td>
+
+                                        <td>
+                                            {formatCurrency(product.price)}
+                                        </td>
+
                                         <td>
                                             <span
                                                 className={
@@ -454,36 +578,57 @@ function Products() {
                                                 {product.quantity}
                                             </span>
                                         </td>
-                                        <td>{product.supplier || "Not specified"}</td>
+
+                                        <td>
+                                            {product.supplier || "Not specified"}
+                                        </td>
+
                                         <td>
                                             {product.expiryDate
-                                                ? new Date(product.expiryDate).toLocaleDateString("en-IN")
+                                                ? new Date(
+                                                    product.expiryDate
+                                                ).toLocaleDateString("en-IN")
                                                 : "Not set"}
                                         </td>
-                                        <td>
-                                            <div className="product-action-buttons">
-                                                <button
-                                                    className="product-edit-btn"
-                                                    onClick={() => openEditForm(product)}
-                                                >
-                                                    Edit
-                                                </button>
 
-                                                <button
-                                                    className="product-delete-btn"
-                                                    onClick={() => handleDelete(product)}
-                                                >
-                                                    Delete
-                                                </button>
-                                            </div>
-                                        </td>
+                                        {isAdmin && (
+                                            <td>
+                                                <div className="product-action-buttons">
+
+                                                    <button
+                                                        className="product-edit-btn"
+                                                        onClick={() =>
+                                                            openEditForm(product)
+                                                        }
+                                                    >
+                                                        Edit
+                                                    </button>
+
+                                                    <button
+                                                        className="product-delete-btn"
+                                                        onClick={() =>
+                                                            handleDelete(product)
+                                                        }
+                                                    >
+                                                        Delete
+                                                    </button>
+
+                                                </div>
+                                            </td>
+                                        )}
+
                                     </tr>
                                 ))}
+
                             </tbody>
+
                         </table>
+
                     </div>
                 )}
+
             </div>
+
         </section>
     );
 }

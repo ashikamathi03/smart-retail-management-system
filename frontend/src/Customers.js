@@ -1,8 +1,5 @@
-
 import React, { useEffect, useMemo, useState } from "react";
-import axios from "axios";
-
-const API_URL = "http://localhost:5000/api/customers";
+import api from "./api";
 
 const emptyForm = {
     customerName: "",
@@ -24,13 +21,17 @@ function Customers() {
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
 
+    // Fetch all customers
     const fetchCustomers = async () => {
         try {
             setLoading(true);
             setError("");
 
-            const response = await axios.get(API_URL);
-            setCustomers(Array.isArray(response.data) ? response.data : []);
+            const response = await api.get("/customers");
+
+            setCustomers(
+                Array.isArray(response.data) ? response.data : []
+            );
         } catch (err) {
             setError(
                 err.response?.data?.message ||
@@ -45,6 +46,7 @@ function Customers() {
         fetchCustomers();
     }, []);
 
+    // Search and filter customers
     const filteredCustomers = useMemo(() => {
         return customers.filter(customer => {
             const searchText = search.toLowerCase();
@@ -62,6 +64,7 @@ function Customers() {
         });
     }, [customers, search, genderFilter]);
 
+    // Handle form input changes
     const handleChange = event => {
         const { name, value } = event.target;
 
@@ -71,6 +74,7 @@ function Customers() {
         }));
     };
 
+    // Open add customer form
     const openAddForm = () => {
         setForm(emptyForm);
         setEditingId(null);
@@ -79,6 +83,7 @@ function Customers() {
         setSuccess("");
     };
 
+    // Open edit customer form
     const openEditForm = customer => {
         setForm({
             customerName: customer.customerName || "",
@@ -94,6 +99,7 @@ function Customers() {
         setSuccess("");
     };
 
+    // Add or update customer
     const handleSubmit = async event => {
         event.preventDefault();
 
@@ -121,10 +127,15 @@ function Customers() {
             setSuccess("");
 
             if (editingId) {
-                await axios.put(`${API_URL}/${editingId}`, customerData);
+                await api.put(
+                    `/customers/${editingId}`,
+                    customerData
+                );
+
                 setSuccess("Customer updated successfully!");
             } else {
-                await axios.post(API_URL, customerData);
+                await api.post("/customers", customerData);
+
                 setSuccess("Customer added successfully!");
             }
 
@@ -133,6 +144,7 @@ function Customers() {
             setShowForm(false);
 
             await fetchCustomers();
+
         } catch (err) {
             setError(
                 err.response?.data?.message ||
@@ -144,6 +156,7 @@ function Customers() {
         }
     };
 
+    // Delete customer
     const handleDelete = async customer => {
         const confirmed = window.confirm(
             `Are you sure you want to delete ${customer.customerName}?`
@@ -155,10 +168,12 @@ function Customers() {
             setError("");
             setSuccess("");
 
-            await axios.delete(`${API_URL}/${customer._id}`);
+            await api.delete(`/customers/${customer._id}`);
 
             setSuccess("Customer deleted successfully!");
+
             await fetchCustomers();
+
         } catch (err) {
             setError(
                 err.response?.data?.message ||
@@ -167,6 +182,7 @@ function Customers() {
         }
     };
 
+    // Cancel customer form
     const cancelForm = () => {
         setShowForm(false);
         setEditingId(null);
@@ -176,6 +192,8 @@ function Customers() {
 
     return (
         <section className="customers-page">
+
+            {/* Page Heading */}
             <div className="customers-heading">
                 <div>
                     <span className="eyebrow">CUSTOMER DIRECTORY</span>
@@ -191,7 +209,9 @@ function Customers() {
                 </button>
             </div>
 
+            {/* Customer Summary */}
             <div className="customer-summary-grid">
+
                 <div className="customer-summary-card">
                     <span>Total Customers</span>
                     <strong>{customers.length}</strong>
@@ -200,40 +220,63 @@ function Customers() {
                 <div className="customer-summary-card">
                     <span>Male Customers</span>
                     <strong>
-                        {customers.filter(c => c.gender === "Male").length}
+                        {
+                            customers.filter(
+                                c => c.gender === "Male"
+                            ).length
+                        }
                     </strong>
                 </div>
 
                 <div className="customer-summary-card">
                     <span>Female Customers</span>
                     <strong>
-                        {customers.filter(c => c.gender === "Female").length}
+                        {
+                            customers.filter(
+                                c => c.gender === "Female"
+                            ).length
+                        }
                     </strong>
                 </div>
 
                 <div className="customer-summary-card">
                     <span>Other</span>
                     <strong>
-                        {customers.filter(c => c.gender === "Other").length}
+                        {
+                            customers.filter(
+                                c => c.gender === "Other"
+                            ).length
+                        }
                     </strong>
                 </div>
+
             </div>
 
+            {/* Alerts */}
             {error && (
-                <div className="customer-alert error">{error}</div>
+                <div className="customer-alert error">
+                    {error}
+                </div>
             )}
 
             {success && (
-                <div className="customer-alert success">{success}</div>
+                <div className="customer-alert success">
+                    {success}
+                </div>
             )}
 
+            {/* Add / Edit Customer Form */}
             {showForm && (
                 <div className="customer-form-card">
+
                     <div className="customer-form-heading">
                         <div>
                             <h3>
-                                {editingId ? "Update Customer" : "Add New Customer"}
+                                {editingId
+                                    ? "Update Customer"
+                                    : "Add New Customer"}
                             </h3>
+
                             <p>Enter the customer information below.</p>
                         </div>
 
@@ -247,9 +290,12 @@ function Customers() {
                     </div>
 
                     <form onSubmit={handleSubmit}>
+
                         <div className="customer-form-grid">
+
                             <label>
                                 Customer Name *
+
                                 <input
                                     type="text"
                                     name="customerName"
@@ -262,6 +308,7 @@ function Customers() {
 
                             <label>
                                 Email Address *
+
                                 <input
                                     type="email"
                                     name="email"
@@ -274,6 +321,7 @@ function Customers() {
 
                             <label>
                                 Phone Number *
+
                                 <input
                                     type="tel"
                                     name="phone"
@@ -286,21 +334,34 @@ function Customers() {
 
                             <label>
                                 Gender *
+
                                 <select
                                     name="gender"
                                     value={form.gender}
                                     onChange={handleChange}
                                     required
                                 >
-                                    <option value="">Select Gender</option>
-                                    <option value="Male">Male</option>
-                                    <option value="Female">Female</option>
-                                    <option value="Other">Other</option>
+                                    <option value="">
+                                        Select Gender
+                                    </option>
+
+                                    <option value="Male">
+                                        Male
+                                    </option>
+
+                                    <option value="Female">
+                                        Female
+                                    </option>
+
+                                    <option value="Other">
+                                        Other
+                                    </option>
                                 </select>
                             </label>
 
                             <label className="customer-address-field">
                                 Address
+
                                 <textarea
                                     name="address"
                                     value={form.address}
@@ -309,9 +370,12 @@ function Customers() {
                                     rows="3"
                                 />
                             </label>
+
                         </div>
 
+                        {/* Form Actions */}
                         <div className="customer-form-actions">
+
                             <button
                                 type="button"
                                 className="customer-secondary-btn"
@@ -331,16 +395,22 @@ function Customers() {
                                         ? "Update Customer"
                                         : "Save Customer"}
                             </button>
+
                         </div>
+
                     </form>
                 </div>
             )}
 
+            {/* Customer List */}
             <div className="customer-list-card">
+
                 <div className="customer-list-heading">
                     <div>
                         <h3>All Customers</h3>
-                        <p>{filteredCustomers.length} customers found</p>
+                        <p>
+                            {filteredCustomers.length} customers found
+                        </p>
                     </div>
 
                     <button
@@ -352,25 +422,33 @@ function Customers() {
                     </button>
                 </div>
 
+                {/* Search and Gender Filter */}
                 <div className="customer-filters">
+
                     <input
                         type="text"
                         placeholder="Search by name, email or phone..."
                         value={search}
-                        onChange={event => setSearch(event.target.value)}
+                        onChange={event =>
+                            setSearch(event.target.value)
+                        }
                     />
 
                     <select
                         value={genderFilter}
-                        onChange={event => setGenderFilter(event.target.value)}
+                        onChange={event =>
+                            setGenderFilter(event.target.value)
+                        }
                     >
                         <option value="All">All Genders</option>
                         <option value="Male">Male</option>
                         <option value="Female">Female</option>
                         <option value="Other">Other</option>
                     </select>
+
                 </div>
 
+                {/* Loading and Empty States */}
                 {loading ? (
                     <div className="customer-empty-state">
                         Loading customers...
@@ -379,11 +457,17 @@ function Customers() {
                     <div className="customer-empty-state">
                         <span>♙</span>
                         <h3>No customers found</h3>
-                        <p>Try changing your search or add a new customer.</p>
+                        <p>
+                            Try changing your search or add a new customer.
+                        </p>
                     </div>
                 ) : (
+
+                    /* Customers Table */
                     <div className="customer-table-wrapper">
+
                         <table className="customer-table">
+
                             <thead>
                                 <tr>
                                     <th>Customer</th>
@@ -396,14 +480,21 @@ function Customers() {
                             </thead>
 
                             <tbody>
+
                                 {filteredCustomers.map(customer => (
                                     <tr key={customer._id}>
+
                                         <td className="customer-name-cell">
                                             {customer.customerName}
                                         </td>
 
-                                        <td>{customer.email}</td>
-                                        <td>{customer.phone}</td>
+                                        <td>
+                                            {customer.email}
+                                        </td>
+
+                                        <td>
+                                            {customer.phone}
+                                        </td>
 
                                         <td>
                                             <span className="customer-gender-tag">
@@ -417,28 +508,40 @@ function Customers() {
 
                                         <td>
                                             <div className="customer-action-buttons">
+
                                                 <button
                                                     className="customer-edit-btn"
-                                                    onClick={() => openEditForm(customer)}
+                                                    onClick={() =>
+                                                        openEditForm(customer)
+                                                    }
                                                 >
                                                     Edit
                                                 </button>
 
                                                 <button
                                                     className="customer-delete-btn"
-                                                    onClick={() => handleDelete(customer)}
+                                                    onClick={() =>
+                                                        handleDelete(customer)
+                                                    }
                                                 >
                                                     Delete
                                                 </button>
+
                                             </div>
                                         </td>
+
                                     </tr>
                                 ))}
+
                             </tbody>
+
                         </table>
+
                     </div>
                 )}
+
             </div>
+
         </section>
     );
 }

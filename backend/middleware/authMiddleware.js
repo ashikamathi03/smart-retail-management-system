@@ -1,11 +1,11 @@
 
 const jwt = require("jsonwebtoken");
+const User = require("../models/User");
 
-const protect = (req, res, next) => {
+const protect = async (req, res, next) => {
     try {
         let token;
 
-        // Check Authorization header
         if (
             req.headers.authorization &&
             req.headers.authorization.startsWith("Bearer ")
@@ -19,20 +19,49 @@ const protect = (req, res, next) => {
             });
         }
 
-        // Verify JWT token
+        if (!process.env.JWT_SECRET) {
+            return res.status(500).json({
+                message: "Authentication configuration error."
+            });
+        }
+
         const decoded = jwt.verify(
             token,
             process.env.JWT_SECRET
         );
 
-        req.user = decoded;
+        const user = await User.findById(decoded.id).select("-password");
+
+        if (!user) {
+            return res.status(401).json({
+                message: "User account no longer exists."
+            });
+        }
+
+        if (user.status !== "Active") {
+            return res.status(403).json({
+                message: "Your account is inactive. Contact the administrator."
+            });
+        }
+
+        req.user = user;
 
         next();
 
     } catch (error) {
-        console.log("JWT verification error:", error.message);
-        return res.status(401).json({
-            message: "Invalid or expired token"
+        if (
+            error.name === "JsonWebTokenError" ||
+            error.name === "TokenExpiredError"
+        ) {
+            return res.status(401).json({
+                message: "Invalid or expired token."
+            });
+        }
+
+        console.error("Authentication error:", error.message);
+
+        return res.status(500).json({
+            message: "Authentication failed."
         });
     }
 };
@@ -49,5 +78,7 @@ const authorizeRoles = (...roles) => {
     };
 };
 
-
-module.exports = { protect, authorizeRoles };
+module.exports = {
+    protect,
+    authorizeRoles
+};

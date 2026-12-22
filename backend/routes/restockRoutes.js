@@ -1,7 +1,11 @@
 
 const express = require("express");
-
 const router = express.Router();
+
+const {
+    protect,
+    authorizeRoles
+} = require("../middleware/authMiddleware");
 
 const {
     addRestock,
@@ -9,13 +13,13 @@ const {
     getRestockById
 } = require("../controllers/restockController");
 
-// 1. Add restock
-router.post("/", addRestock);
+// Add restock - Admin only
+router.post("/", protect, authorizeRoles("Admin"), addRestock);
 
-// 2. Get all restock records
-router.get("/", getAllRestocks);
+// Get all restock records - Admin and Employee
+router.get("/", protect, authorizeRoles("Admin", "Employee"), getAllRestocks);
 
-// 3. Get restock by ID
-router.get("/:id", getRestockById);
+// Get restock by ID - Admin and Employee
+router.get("/:id", protect, authorizeRoles("Admin", "Employee"), getRestockById);
 
 module.exports = router;

@@ -1,7 +1,11 @@
 
 const express = require("express");
-
 const router = express.Router();
+
+const {
+    protect,
+    authorizeRoles
+} = require("../middleware/authMiddleware");
 
 const {
     addEmployee,
@@ -11,19 +15,19 @@ const {
     deleteEmployee
 } = require("../controllers/employeeController");
 
-// 1. Add employee
-router.post("/", addEmployee);
+// Add employee - Admin only
+router.post("/", protect, authorizeRoles("Admin"), addEmployee);
 
-// 2. Get all employees
-router.get("/", getAllEmployees);
+// Get all employees - Admin and Employee
+router.get("/", protect, authorizeRoles("Admin", "Employee"), getAllEmployees);
 
-// 3. Get employee by ID
-router.get("/:id", getEmployeeById);
+// Get employee by ID - Admin and Employee
+router.get("/:id", protect, authorizeRoles("Admin", "Employee"), getEmployeeById);
 
-// 4. Update employee
-router.put("/:id", updateEmployee);
+// Update employee - Admin only
+router.put("/:id", protect, authorizeRoles("Admin"), updateEmployee);
 
-// 5. Delete employee
-router.delete("/:id", deleteEmployee);
+// Delete employee - Admin only
+router.delete("/:id", protect, authorizeRoles("Admin"), deleteEmployee);
 
 module.exports = router;

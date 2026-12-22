@@ -1,7 +1,11 @@
 
 const express = require("express");
-
 const router = express.Router();
+
+const {
+    protect,
+    authorizeRoles
+} = require("../middleware/authMiddleware");
 
 const {
     addInventory,
@@ -12,25 +16,35 @@ const {
     getLowStockInventory
 } = require("../controllers/inventoryController");
 
-// 1. Add inventory
-router.post("/", addInventory);
+// Add inventory - Admin only
+router.post("/", protect, authorizeRoles("Admin"), addInventory);
 
-// 2. Get all inventory
-router.get("/", getAllInventory);
+// Get all inventory - Admin and Employee
+router.get("/", protect, authorizeRoles("Admin", "Employee"), getAllInventory);
 
-// 3. Get low stock inventory
-router.get("/low-stock", (req, res, next) => {
-    console.log("LOW STOCK ROUTE CALLED");
-    getLowStockInventory(req, res, next);
-});
+// Get low stock inventory - Admin and Employee
+router.get(
+    "/low-stock",
+    protect,
+    authorizeRoles("Admin", "Employee"),
+    (req, res, next) => {
+        console.log("LOW STOCK ROUTE CALLED");
+        getLowStockInventory(req, res, next);
+    }
+);
 
-// 4. Get inventory by ID
-router.get("/:id", getInventoryById);
+// Get inventory by ID - Admin and Employee
+router.get(
+    "/:id",
+    protect,
+    authorizeRoles("Admin", "Employee"),
+    getInventoryById
+);
 
-// 5. Update inventory
-router.put("/:id", updateInventory);
+// Update inventory - Admin only
+router.put("/:id", protect, authorizeRoles("Admin"), updateInventory);
 
-// 6. Delete inventory
-router.delete("/:id", deleteInventory);
+// Delete inventory - Admin only
+router.delete("/:id", protect, authorizeRoles("Admin"), deleteInventory);
 
 module.exports = router;

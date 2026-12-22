@@ -1,9 +1,6 @@
 
 const express = require("express");
 const router = express.Router();
-router.get("/test", (req, res) => {
-    res.send("Reports route is working!");
-});
 
 const {
     getSalesReport,
@@ -17,9 +14,14 @@ const {
     authorizeRoles
 } = require("../middleware/authMiddleware");
 
-// All reports require login
+// All report routes require login
 router.use(protect);
 router.use(authorizeRoles("Admin", "Employee"));
+
+// Test route
+router.get("/test", (req, res) => {
+    res.send("Reports route is working!");
+});
 
 // Sales reports
 router.get("/sales", getSalesReport);

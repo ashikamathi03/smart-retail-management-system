@@ -20,6 +20,7 @@ const dashboardRoutes = require("./routes/dashboardRoutes");
 const reportRoutes = require("./routes/reportRoutes");
 const aiAssistantRoutes = require("./routes/aiAssistantRoutes");
 
+
 // Create Express application
 const app = express();
 
@@ -36,7 +37,6 @@ app.get("/", (req, res) => {
 });
 
 // API routes
-app.use("/api/products", productRoutes);
 app.use("/api/customers", customerRoutes);
 app.use("/api/sales", salesRoutes);
 app.use("/api/billing", billingRoutes);
@@ -49,6 +49,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/reports", reportRoutes);
 app.use("/api/ai", aiAssistantRoutes);
+app.use("/api/products", productRoutes);
 
 // Server port
 const PORT = process.env.PORT || 5000;

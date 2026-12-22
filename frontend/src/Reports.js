@@ -1,8 +1,6 @@
 
 import React, { useCallback, useEffect, useState } from "react";
-import axios from "axios";
-
-const API_URL = "http://localhost:5000/api/reports";
+import api from "./api";
 
 function Reports() {
     const [period, setPeriod] = useState("monthly");
@@ -31,17 +29,7 @@ function Reports() {
             setLoading(true);
             setError("");
 
-            const token = localStorage.getItem("smartRetailToken");
-
-            if (!token) {
-                setError("Please log in first. Your authentication token is missing.");
-                return;
-            }
-
             const config = {
-                headers: {
-                    Authorization: `Bearer ${token}`
-                },
                 params: {
                     period,
                     ...(period === "custom" && {
@@ -57,10 +45,10 @@ function Reports() {
                 paymentResponse,
                 performanceResponse
             ] = await Promise.all([
-                axios.get(`${API_URL}/sales`, config),
-                axios.get(`${API_URL}/best-selling-products`, config),
-                axios.get(`${API_URL}/payment-methods`, config),
-                axios.get(`${API_URL}/product-performance`, config)
+                api.get("/reports/sales", config),
+                api.get("/reports/best-selling-products", config),
+                api.get("/reports/payment-methods", config),
+                api.get("/reports/product-performance", config)
             ]);
 
             setSalesReport(salesResponse.data.report);
