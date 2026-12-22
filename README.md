@@ -1,12 +1,12 @@
-# Smart Skincare Retail Management System
+# Smart Retail Management System
 
-An AI-powered skincare retail management application designed to simplify store operations through product management, inventory tracking, sales and billing, customer management, reports, and intelligent business insights.
+An AI-powered retail management application designed to simplify store operations through product management, inventory tracking, sales and billing, customer management, reporting, and intelligent business insights.
 
 ## About the Project
 
-The Smart Skincare Retail Management System helps skincare retail businesses manage their daily activities through a centralized web application.
+The **Smart Retail Management System** is a full-stack web application that helps retail businesses manage their daily operations through a centralized platform.
 
-It combines traditional retail management features with an AI-powered Retail Decision Assistant that helps store owners understand business performance and make informed decisions.
+It combines essential retail management features with an AI-powered Retail Decision Assistant to help business owners understand performance, monitor inventory, and make informed decisions.
 
 ## Key Features
 
@@ -14,49 +14,55 @@ It combines traditional retail management features with an AI-powered Retail Dec
 - Add, view, update, and delete products.
 - Manage product details, categories, prices, and stock quantities.
 - Search and filter products.
+- Admin-only product modification.
 
 ### 2. Customer Management
 - Register and manage customer information.
-- Update customer details.
-- Search and filter customer records.
+- Update and delete customer records.
+- Search and retrieve customer details.
 
 ### 3. Sales and Billing
 - Create sales transactions.
 - Generate bills with discount calculations.
 - Track sales and billing history.
-- Manage payment methods.
+- Support Cash, UPI, and Card payment methods.
 
 ### 4. Inventory Management
 - Monitor available stock.
 - Identify low-stock products.
 - Manage restocking records.
 - Synchronize product and inventory quantities.
+- Restrict inventory modification to Admin users.
 
 ### 5. Supplier Management
-- Maintain supplier information.
-- Manage supplier records.
+- Add and maintain supplier information.
+- Update and delete supplier records.
+- View supplier details.
 
 ### 6. Expiry Management
 - Identify expired products.
 - Track products approaching their expiry dates.
-- Generate expiry reports.
+- View expiry-related information.
 
 ### 7. Employee Management
 - Maintain employee records.
 - Manage employee roles and employment status.
+- Restrict employee record modifications to Admin users.
 
 ### 8. Authentication and Authorization
-- Secure user registration and login.
-- Password hashing.
+- User registration and login.
+- Password hashing using bcryptjs.
 - JWT-based authentication.
-- Role-based access for Admin and Employee users.
+- Protected backend API routes.
+- Role-based access control for Admin and Employee users.
+- Active and inactive account validation.
 
 ### 9. Dashboard and Reports
 - View business statistics.
-- Monitor sales revenue.
-- View recent sales.
+- Monitor sales revenue and recent transactions.
 - Analyze monthly sales performance.
-- Generate sales, product performance, and payment method reports.
+- Generate sales and product performance reports.
+- Analyze payment methods.
 
 ### 10. AI Retail Decision Assistant
 - Generate business insights using retail data.
@@ -64,6 +70,23 @@ It combines traditional retail management features with an AI-powered Retail Dec
 - Provide intelligent restocking suggestions.
 - Summarize business performance.
 - Answer retail-related questions through an AI chat interface.
+
+## User Roles and Permissions
+
+| Feature | Admin | Employee |
+|---|---|---|
+| Dashboard | View | View |
+| Products | Full access | View |
+| Customers | Full access | Full access |
+| Sales and Billing | Full access | Full access |
+| Inventory | Full access | View |
+| Suppliers | Full access | View |
+| Employees | Full access | View |
+| Reports | View | View |
+| AI Assistant | Access | Access |
+| Expiry Management | View | View |
+
+**Note:** Public registration creates Employee accounts. Admin accounts must be provisioned separately.
 
 ## Technology Stack
 
@@ -97,11 +120,16 @@ SmartRetailManagementSystem/
 │   ├── src/
 │   │   ├── App.js
 │   │   ├── App.css
+│   │   ├── Login.js
 │   │   ├── Products.js
 │   │   ├── Customers.js
 │   │   ├── SalesBilling.js
 │   │   ├── Inventory.js
-│   │   └── Reports.js
+│   │   ├── Reports.js
+│   │   ├── Suppliers.js
+│   │   ├── Employees.js
+│   │   ├── Expiry.js
+│   │   └── api.js
 │   └── package.json
 │
 ├── .gitignore
@@ -117,9 +145,9 @@ SmartRetailManagementSystem/
 Make sure you have installed:
 
 - Node.js and npm
-- MongoDB Atlas account
 - Git
-- Visual Studio Code
+- MongoDB Atlas account
+- Visual Studio Code (recommended)
 
 ### 1. Clone the Repository
 
@@ -127,7 +155,7 @@ Make sure you have installed:
 git clone https://github.com/ashikamathi03/smart-retail-management-system.git
 ```
 
-Navigate into the project:
+Navigate into the project directory:
 
 ```bash
 cd smart-retail-management-system
@@ -135,7 +163,7 @@ cd smart-retail-management-system
 
 ### 2. Backend Setup
 
-Navigate to the backend folder:
+Open a terminal and navigate to the backend folder:
 
 ```bash
 cd backend
@@ -147,17 +175,17 @@ Install dependencies:
 npm install
 ```
 
-Create a `.env` file inside the backend folder and configure:
+Create a `.env` file inside the `backend` folder and configure the following variables:
 
 ```env
 PORT=5000
 MONGO_URI=your_mongodb_connection_string
-JWT_SECRET=your_jwt_secret
+JWT_SECRET=your_private_jwt_secret
 GEMINI_API_KEY=your_gemini_api_key
 GEMINI_MODEL=your_gemini_model
 ```
 
-Replace the placeholder values with your own credentials.
+Replace the placeholder values with your own configuration and credentials.
 
 Start the backend server:
 
@@ -165,13 +193,15 @@ Start the backend server:
 node server.js
 ```
 
-Backend API runs at:
+Backend API:
 
-`http://localhost:5000`
+```text
+http://localhost:5000
+```
 
 ### 3. Frontend Setup
 
-Open another terminal and navigate to the frontend folder:
+Open a second terminal and navigate to the frontend folder from the project root:
 
 ```bash
 cd frontend
@@ -189,16 +219,36 @@ Start the React application:
 npm start
 ```
 
-Frontend runs at:
+Frontend application:
 
-`http://localhost:3000`
+```text
+http://localhost:3000
+```
+
+Keep both the backend and frontend servers running while using the application.
+
+## Testing
+
+The application has undergone local development testing, including:
+
+- Backend API testing using Postman.
+- Admin and Employee login verification.
+- Protected API testing with missing and invalid tokens.
+- Role-based authorization testing.
+- CRUD operation testing across supported modules.
+- Frontend functionality verification.
+- Inventory and restocking checks.
+- Sales and billing workflow checks.
+
+Additional testing and security validation are part of the ongoing development process.
 
 ## Security Notes
 
-- Never commit `.env` files or API keys to GitHub.
+- Never commit `.env` files, API keys, database credentials, or access tokens to GitHub.
 - Keep MongoDB credentials and JWT secrets private.
 - Keep Gemini API credentials on the backend.
 - Use your own environment variables when running the project.
+- Authentication and authorization are implemented, but additional security hardening is required before production deployment.
 
 ## Future Enhancements
 
@@ -207,6 +257,8 @@ Frontend runs at:
 - Customer purchase behavior analysis.
 - Enhanced dashboard visualizations.
 - Additional AI-powered retail recommendations.
+- Production deployment and monitoring.
+- Expanded automated testing.
 
 ## Author
 
@@ -214,6 +266,6 @@ Frontend runs at:
 
 GitHub: [@ashikamathi03](https://github.com/ashikamathi03)
 
----
+## Project Repository
 
-*Developed as a full-stack web application to simplify skincare retail operations using modern web technologies and AI integration.*
+[Smart Retail Management System – GitHub](https://github.com/ashikamathi03/smart-retail-management-system)
