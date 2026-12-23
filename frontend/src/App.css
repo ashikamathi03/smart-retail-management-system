@@ -2593,5 +2593,46 @@ button {
     padding: 12px 20px;
     font-weight: 500;
 }
+.message-content {
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
 
+.message-content p {
+    margin: 8px 0;
+}
+
+.message-content h1,
+.message-content h2,
+.message-content h3 {
+    margin: 14px 0 8px;
+    color: inherit;
+}
+
+.message-content ul,
+.message-content ol {
+    padding-left: 24px;
+    margin: 8px 0;
+}
+
+.message-content li {
+    margin-bottom: 5px;
+}
+
+.message-content strong {
+    font-weight: 700;
+}
+
+.message-content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0;
+}
+
+.message-content th,
+.message-content td {
+    border: 1px solid #ddd;
+    padding: 8px;
+    text-align: left;
+}
 

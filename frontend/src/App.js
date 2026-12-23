@@ -2,7 +2,8 @@
 import React, { useState, useEffect, useCallback } from "react";
 import api from "./api";
 import "./App.css";
-
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import Login from "./Login";
 import Products from "./Products";
 import Customers from "./Customers";
@@ -23,7 +24,8 @@ function App() {
     const [token, setToken] = useState(
         localStorage.getItem("smartRetailToken") || ""
     );
-
+    const normalizeMarkdown = (text = "") =>
+    text.replace(/\\([*#_`~])/g, "$1");
     const [user, setUser] = useState(() => {
         try {
             return JSON.parse(
@@ -504,16 +506,22 @@ function App() {
                 )}
 
                 {messages.map((message, index) => (
-                    <div key={index} className={`message ${message.type}`}>
-                        <div className="message-label">
-                            {message.type === "ai" ? "AI Assistant" : "You"}
-                        </div>
+    <div key={index} className={`message ${message.type}`}>
+        <div className="message-label">
+            {message.type === "ai" ? "AI Assistant" : "You"}
+        </div>
 
-                        <div className="message-content">
-                            {message.text}
-                        </div>
-                    </div>
-                ))}
+        <div className="message-content">
+            {message.type === "ai" ? (
+                <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                    {normalizeMarkdown(message.text)}
+                </ReactMarkdown>
+            ) : (
+                message.text
+            )}
+        </div>
+    </div>
+))}
 
                 {loadingChat && (
                     <div className="typing-indicator">
