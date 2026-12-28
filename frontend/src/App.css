@@ -2635,4 +2635,13 @@ button {
     padding: 8px;
     text-align: left;
 }
+.login-success {
+    background: #e0f2f1;
+    color: #087e8b;
+    border: 1px solid #80cbc4;
+    padding: 10px 12px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    font-size: 13px;
+}
 
