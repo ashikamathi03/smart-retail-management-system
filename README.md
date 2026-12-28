@@ -1,148 +1,130 @@
 # Smart Retail Management System
 
-An AI-powered retail management application designed to simplify store operations through product management, inventory tracking, sales and billing, customer management, reporting, and intelligent business insights.
+A web-based Smart Retail Management System designed to simplify retail store operations through centralized product management, inventory tracking, customer management, sales and billing, supplier management, employee management, expiry monitoring, reports, and AI-assisted retail insights.
 
-## About the Project
+## Project Overview
 
-The **Smart Retail Management System** is a full-stack web application that helps retail businesses manage their daily operations through a centralized platform.
+The Smart Retail Management System helps retail businesses manage their daily operations through a centralized web application.
 
-It combines essential retail management features with an AI-powered Retail Decision Assistant to help business owners understand performance, monitor inventory, and make informed decisions.
+It provides role-based access for Administrators and Employees, allowing users to access features according to their assigned permissions.
+
+The system also includes an AI Assistant that provides retail-related insights and recommendations based on available business data.
 
 ## Key Features
 
-### 1. Product Management
-- Add, view, update, and delete products.
-- Manage product details, categories, prices, and stock quantities.
-- Search and filter products.
-- Admin-only product modification.
+### 1. Dashboard
+- View total products.
+- Monitor daily and monthly revenue.
+- Track low-stock products.
+- View important retail business information.
 
-### 2. Customer Management
-- Register and manage customer information.
-- Update and delete customer records.
-- Search and retrieve customer details.
-
-### 3. Sales and Billing
-- Create sales transactions.
-- Generate bills with discount calculations.
-- Track sales and billing history.
-- Support Cash, UPI, and Card payment methods.
-
-### 4. Inventory Management
-- Monitor available stock.
+### 2. AI Assistant
+- Generate retail business insights.
 - Identify low-stock products.
-- Manage restocking records.
-- Synchronize product and inventory quantities.
-- Restrict inventory modification to Admin users.
+- Provide inventory-related recommendations.
+- Analyze sales performance.
+- Assist with retail management queries.
 
-### 5. Supplier Management
-- Add and maintain supplier information.
-- Update and delete supplier records.
-- View supplier details.
+### 3. Product Management
+- Add new products.
+- View product details.
+- Update product information.
+- Delete products.
+- Manage product categories, pricing, quantity, suppliers, and expiry dates.
 
-### 6. Expiry Management
-- Identify expired products.
-- Track products approaching their expiry dates.
-- View expiry-related information.
+### 4. Customer Management
+- Add new customers.
+- View customer information.
+- Update customer details.
+- Delete customer records.
 
-### 7. Employee Management
-- Maintain employee records.
-- Manage employee roles and employment status.
-- Restrict employee record modifications to Admin users.
+### 5. Sales and Billing
+- Create sales transactions.
+- Generate customer bills.
+- Apply discounts with validation.
+- Maintain sales records.
 
-### 8. Authentication and Authorization
-- User registration and login.
-- Password hashing using bcryptjs.
-- JWT-based authentication.
-- Protected backend API routes.
-- Role-based access control for Admin and Employee users.
-- Active and inactive account validation.
+### 6. Inventory Management
+- Monitor available stock.
+- Track inventory quantities.
+- Identify low-stock products.
+- Support stock management and restocking.
 
-### 9. Dashboard and Reports
-- View business statistics.
-- Monitor sales revenue and recent transactions.
-- Analyze monthly sales performance.
-- Generate sales and product performance reports.
-- Analyze payment methods.
+### 7. Supplier Management
+- Add and manage supplier details.
+- View supplier information.
+- Update supplier records.
 
-### 10. AI Retail Decision Assistant
-- Generate business insights using retail data.
-- Identify slow-moving products.
-- Provide intelligent restocking suggestions.
-- Summarize business performance.
-- Answer retail-related questions through an AI chat interface.
+### 8. Employee Management
+- Manage employee information.
+- Support role-based access.
+- Restrict administrative operations based on user permissions.
 
-## User Roles and Permissions
+### 9. Expiry Management
+- Track product expiry dates.
+- Identify products approaching expiry.
+- Monitor expired products.
 
-| Feature | Admin | Employee |
-|---|---|---|
-| Dashboard | View | View |
-| Products | Full access | View |
-| Customers | Full access | Full access |
-| Sales and Billing | Full access | Full access |
-| Inventory | Full access | View |
-| Suppliers | Full access | View |
-| Employees | Full access | View |
-| Reports | View | View |
-| AI Assistant | Access | Access |
-| Expiry Management | View | View |
-
-**Note:** Public registration creates Employee accounts. Admin accounts must be provisioned separately.
+### 10. Reports
+- View sales-related reports.
+- Monitor inventory information.
+- Review business performance.
 
 ## Technology Stack
 
-| Component | Technologies |
-|---|---|
-| Frontend | React.js, CSS |
-| Backend | Node.js, Express.js |
-| Database | MongoDB Atlas, Mongoose |
-| API Communication | Axios, REST APIs |
-| Authentication | JWT, bcryptjs |
-| AI Integration | Google Gemini API |
-| Development Tools | VS Code, Postman, Git, GitHub |
+### Frontend
+- React.js
+- JavaScript
+- HTML5
+- CSS3
+- Axios
+- React Markdown
+- Remark GFM
 
-## Project Structure
+### Backend
+- Node.js
+- Express.js
+- MongoDB
+- Mongoose
+- JSON Web Token (JWT)
+- bcryptjs
 
-```text
-SmartRetailManagementSystem/
-│
-├── backend/
-│   ├── config/
-│   ├── controllers/
-│   ├── middleware/
-│   ├── models/
-│   ├── routes/
-│   ├── .gitignore
-│   ├── package.json
-│   └── server.js
-│
-├── frontend/
-│   ├── public/
-│   ├── src/
-│   │   ├── App.js
-│   │   ├── App.css
-│   │   ├── Login.js
-│   │   ├── Products.js
-│   │   ├── Customers.js
-│   │   ├── SalesBilling.js
-│   │   ├── Inventory.js
-│   │   ├── Reports.js
-│   │   ├── Suppliers.js
-│   │   ├── Employees.js
-│   │   ├── Expiry.js
-│   │   └── api.js
-│   └── package.json
-│
-├── .gitignore
-├── package.json
-├── package-lock.json
-└── README.md
-```
+### AI Integration
+- Google Gemini API
+- @google/genai
+
+### Development Tools
+- Visual Studio Code
+- Git
+- GitHub
+- Postman
+- MongoDB Atlas
+
+## User Roles and Permissions
+
+### Administrator
+- Access all application modules.
+- Manage products and inventory.
+- Manage customers and sales.
+- Manage suppliers and employees.
+- Access reports and AI Assistant.
+- Perform administrative operations.
+
+### Employee
+- Access Dashboard and AI Assistant.
+- View product and inventory information.
+- Manage customer records.
+- Perform permitted sales and billing operations.
+- View reports and expiry information.
+- Access supplier and employee information with restricted permissions.
+
+Administrative operations are restricted according to the assigned user role.
 
 ## Installation and Setup
 
 ### Prerequisites
 
-Make sure you have installed:
+Make sure the following software and accounts are available:
 
 - Node.js and npm
 - Git
@@ -163,19 +145,21 @@ cd smart-retail-management-system
 
 ### 2. Backend Setup
 
-Open a terminal and navigate to the backend folder:
+Navigate to the backend folder:
 
 ```bash
 cd backend
 ```
 
-Install dependencies:
+Install the backend dependencies:
 
 ```bash
 npm install
 ```
 
-Create a `.env` file inside the `backend` folder and configure the following variables:
+Create a `.env` file inside the `backend` folder.
+
+Add the following environment variables:
 
 ```env
 PORT=5000
@@ -185,7 +169,16 @@ GEMINI_API_KEY=your_gemini_api_key
 GEMINI_MODEL=your_gemini_model
 ```
 
-Replace the placeholder values with your own configuration and credentials.
+**MongoDB Configuration**
+
+1. Create or access your MongoDB Atlas account.
+2. Create a database and database user.
+3. Configure Network Access to allow your testing machine to connect.
+4. Obtain your MongoDB connection string.
+5. Replace the `MONGO_URI` placeholder with your actual connection string.
+6. Replace the other placeholders with the required credentials.
+
+Keep all credentials private. Never upload your actual `.env` file to GitHub.
 
 Start the backend server:
 
@@ -201,17 +194,21 @@ http://localhost:5000
 
 ### 3. Frontend Setup
 
-Open a second terminal and navigate to the frontend folder from the project root:
+Open a second terminal from the project root.
+
+Navigate to the frontend folder:
 
 ```bash
 cd frontend
 ```
 
-Install dependencies:
+Install frontend dependencies:
 
 ```bash
 npm install
 ```
+
+Axios and other required frontend packages are included in the project's dependency configuration.
 
 Start the React application:
 
@@ -225,14 +222,21 @@ Frontend application:
 http://localhost:3000
 ```
 
-Keep both the backend and frontend servers running while using the application.
+Keep both backend and frontend servers running while using the application.
+
+## Login and Registration
+
+- Employee accounts can be created through the registration functionality, when enabled.
+- Administrator accounts are managed separately.
+- Users must log in with valid credentials to access protected application features.
+- Access to modules and operations is controlled through role-based authorization.
 
 ## Testing
 
 The application has undergone local development testing, including:
 
 - Backend API testing using Postman.
-- Admin and Employee login verification.
+- Admin and Employee authentication verification.
 - Protected API testing with missing and invalid tokens.
 - Role-based authorization testing.
 - CRUD operation testing across supported modules.
@@ -240,15 +244,61 @@ The application has undergone local development testing, including:
 - Inventory and restocking checks.
 - Sales and billing workflow checks.
 
-Additional testing and security validation are part of the ongoing development process.
+Manual QA testing and further validation are ongoing.
+
+### QA Testing Instructions
+
+1. Clone the latest project repository.
+2. Install backend and frontend dependencies.
+3. Configure the backend `.env` file.
+4. Start the backend server on port 5000.
+5. Start the frontend application on port 3000.
+6. Log in using valid test credentials.
+7. Verify the available modules and their functionality.
+8. Record actual test results and attach screenshots for identified issues.
+
+Dashboard, product management, inventory, billing, reports, and other modules should be marked as tested only after actual QA validation.
 
 ## Security Notes
 
 - Never commit `.env` files, API keys, database credentials, or access tokens to GitHub.
 - Keep MongoDB credentials and JWT secrets private.
 - Keep Gemini API credentials on the backend.
-- Use your own environment variables when running the project.
-- Authentication and authorization are implemented, but additional security hardening is required before production deployment.
+- Use environment variables for sensitive configuration.
+- Authentication and authorization are implemented using JWT.
+- Passwords are protected using bcryptjs.
+- Role-based access controls restrict administrative operations.
+- Additional security hardening is required before production deployment.
+
+## Project Structure
+
+```text
+smart-retail-management-system/
+│
+├── backend/
+│   ├── controllers/
+│   ├── models/
+│   ├── routes/
+│   ├── middleware/
+│   ├── config/
+│   ├── server.js
+│   └── .env
+│
+├── frontend/
+│   ├── public/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── App.js
+│   │   ├── App.css
+│   │   └── api.js
+│   ├── package.json
+│   └── package-lock.json
+│
+├── .gitignore
+└── README.md
+```
+
+*Note: The structure above represents the main project organization. Individual folders and files may vary with the repository version.*
 
 ## Future Enhancements
 
@@ -260,12 +310,17 @@ Additional testing and security validation are part of the ongoing development p
 - Production deployment and monitoring.
 - Expanded automated testing.
 
-## Author
+## Repository
 
-**Ashika Mathi**
+GitHub: https://github.com/ashikamathi03/smart-retail-management-system
 
-GitHub: [@ashikamathi03](https://github.com/ashikamathi03)
+## Project Status
 
-## Project Repository
+**Development:** Completed
 
-[Smart Retail Management System – GitHub](https://github.com/ashikamathi03/smart-retail-management-system)
+**Local Testing:** Performed
+
+**Manual QA Validation:** In Progress
+
+**Deployment:** Pending
+
